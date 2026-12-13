@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b13">
+<title>J.A.R.V.I.S. | Voice Interface</title>
+<style>
+:root{--cyan:#62eaff;--blue:#168bff;--ice:#d9fbff;--bg:#030810;--muted:#8aa9ba}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 43%,#0b2638 0,#061321 28%,#030810 67%);color:#eafaff;font-family:Tahoma,Arial,sans-serif}
+body{min-height:100svh;overflow:hidden}.shell{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);position:relative}
+.top{width:100%;max-width:680px;display:flex;align-items:center;justify-content:space-between;padding:20px 2px 6px;letter-spacing:3px;color:#b9eefa;font-size:12px}
+.brand{font-weight:bold;font-size:17px;letter-spacing:5px;text-shadow:0 0 15px #35cfff}.gear{border:1px solid #28566b;background:#0a1b29;color:#aeefff;border-radius:12px;padding:8px 11px;font-size:17px}.status{font-size:10px;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#597887;box-shadow:0 0 10px currentColor}.status.live .dot{background:#5fffd1;color:#5fffd1}
+.stage{width:min(88vw,440px);aspect-ratio:1;position:relative;margin:auto;display:grid;place-items:center;filter:drop-shadow(0 0 30px #087cb455)}
+svg{width:100%;height:100%;overflow:visible}.outer{fill:none;stroke:#237ca1;stroke-width:1.2;opacity:.65}.thin{fill:none;stroke:#49c9ed;stroke-width:1;opacity:.58}.segment{fill:none;stroke:#71eaff;stroke-width:4;stroke-linecap:round;stroke-dasharray:13 9;opacity:.7;filter:drop-shadow(0 0 4px #20cfff)}.core{fill:url(#core);stroke:#bafaff;stroke-width:2;filter:url(#glow)}.inner{fill:none;stroke:#b9f8ff;stroke-width:2;opacity:.8}.pulse{transform-origin:200px 200px;animation:rotate 22s linear infinite}.reverse{transform-origin:200px 200px;animation:rotate 17s linear infinite reverse}.breath{transform-origin:200px 200px;animation:breathe 3s ease-in-out infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.035);opacity:.75}}
+.stage.listen .segment{opacity:1;stroke-width:5;animation:dash .65s linear infinite}.stage.speak .segment{opacity:1;stroke-width:5;animation:dash .38s linear infinite}.stage.think .pulse{animation-duration:3s}.stage.speak .breath,.stage.listen .breath{animation-duration:.7s}
+@keyframes dash{to{stroke-dashoffset:-44}}
+.readout{position:absolute;bottom:7%;font-size:10px;letter-spacing:4px;color:#9befff;text-shadow:0 0 12px #00bfff}
+.caption{margin-top:-18px;text-align:center;color:#a6c8d6;font-size:13px;min-height:22px;letter-spacing:.5px}
+.controls{width:100%;max-width:520px;display:flex;align-items:center;justify-content:center;gap:18px;margin:12px auto 22px}
+.control{border:1px solid #2d7792;background:linear-gradient(145deg,#102b3b,#071522);color:#dffaff;min-width:68px;height:62px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 18px #42caff10,0 0 18px #087db522;cursor:pointer}
+.control.main{width:88px;height:88px;border-radius:30px;border:1px solid #7aeaff;background:radial-gradient(circle at 35% 25%,#2b8ead,#0a3147 65%,#07131d);box-shadow:0 0 28px #16cfff55,inset 0 0 20px #9df8ff33}
+.control:active{transform:scale(.96)}.control svg{width:25px;height:25px}.control.main svg{width:32px;height:32px}
+.label{font-size:9px;letter-spacing:1px;color:#82aabd;text-align:center;margin-top:7px}
+.action{display:flex;flex-direction:column;align-items:center}
+.footer{font-size:10px;color:#527587;text-align:center;padding:0 10px 15px;line-height:1.8}
+.settings{position:fixed;inset:0;background:#02070ddd;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+.settings.open{display:flex}.panel{width:min(100%,520px);border:1px solid #28617a;background:linear-gradient(160deg,#102638,#07111c);border-radius:24px;padding:20px;box-shadow:0 0 50px #009bd333}
+.panel h2{font-size:16px;margin:0 0 14px;color:#c9f8ff}.panel p{font-size:12px;line-height:1.8;color:#9ab8c7}.panel input{width:100%;background:#020a12;border:1px solid #315e72;border-radius:12px;padding:14px;color:#e8fbff;font-size:14px;direction:ltr}
+.panel button{background:#0d4963;color:#eaffff;border:1px solid #4bbbd9;border-radius:12px;padding:12px 18px;margin-top:12px}
+.smallrow{display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#102b3b;border:1px solid #3e94ad;padding:10px 14px;border-radius:12px;font-size:12px;display:none;z-index:9;max-width:90%;text-align:center}
+@media(min-height:780px){.stage{width:min(90vw,490px)}}
+</style></head>
+<body>
+<div class="shell">
+ <header class="top"><div class="brand">J.A.R.V.I.S.</div><button class="gear" id="openSettings" aria-label="تنظیمات اتصال">⚙</button><div class="status" id="status"><i class="dot"></i><span id="statusText">STANDBY</span></div></header>
+ <main class="stage" id="stage" aria-label="هسته نوری جارویس">
+ <svg viewBox="0 0 400 400" role="img">
+ <defs>
+  <radialGradient id="core"><stop stop-color="#eaffff"/><stop offset=".18" stop-color="#8ef4ff"/><stop offset=".45" stop-color="#167ca5"/><stop offset="1" stop-color="#061827"/></radialGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c5fbff"/><stop offset=".45" stop-color="#247e9d"/><stop offset="1" stop-color="#071724"/></linearGradient>
+ </defs>
+ <g class="pulse">
+  <circle class="outer" cx="200" cy="200" r="184" stroke-dasharray="2 7"/>
+  <circle class="thin" cx="200" cy="200" r="171" stroke-dasharray="45 8 3 8"/>
+  <circle class="segment" cx="200" cy="200" r="157"/>
+  <path class="thin" d="M200 18 L200 48 M200 352 L200 382 M18 200 L48 200 M352 200 L382 200"/>
+  <path class="thin" d="M71 71l23 23m212 212 23 23M329 71l-23 23M71 329l23-23"/>
+ </g>
+ <g class="reverse">
+  <circle class="outer" cx="200" cy="200" r="137" stroke-dasharray="30 5 5 5"/>
+  <circle class="thin" cx="200" cy="200" r="124" stroke-dasharray="1 5"/>
+  <path class="segment" d="M200 76 A124 124 0 0 1 324 200 M324 200 A124 124 0 0 1 200 324 M200 324 A124 124 0 0 1 76 200 M76 200 A124 124 0 0 1 200 76" stroke-width="2"/>
+ </g>
+ <g class="breath">
+  <path d="M200 105 L270 145 L295 200 L270 255 L200 295 L130 255 L105 200 L130 145Z" fill="#071b2a" stroke="url(#metal)" stroke-width="5"/>
+  <path d="M200 124 L254 155 L275 200 L254 245 L200 276 L146 245 L125 200 L146 155Z" fill="none" stroke="#55cce9" stroke-width="2" opacity=".8"/>
+  <circle class="core" cx="200" cy="200" r="66"/>
+  <circle class="inner" cx="200" cy="200" r="52" stroke-dasharray="5 5"/>
+  <circle cx="200" cy="200" r="34" fill="none" stroke="#e1ffff" stroke-width="2" opacity=".85"/>
+  <path d="M200 151v17m0 64v17m-49-49h17m64 0h17M165 165l12 12m46 46 12 12m0-70-12 12m-46 46-12 12" stroke="#c7fbff" stroke-width="3" opacity=".85"/>
+ </g>
+ </svg>
+ <div class="readout" id="readout">ARC CORE • 100%</div>
+ </main>
+ <div class="caption" id="caption">در انتظار فرمان صوتی شما</div>
+ <div class="controls">
+  <div class="action"><button class="control" id="mute" aria-label="قطع یا وصل میکروفون"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></svg></button><div class="label">MIC MUTE</div></div>
+  <div class="action"><button class="control main" id="talk" aria-label="شروع مکالمه"><svg id="micIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></svg></button><div class="label">TALK TO JARVIS</div></div>
+  <div class="action"><button class="control" id="stop" aria-label="توقف پاسخ صوتی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><div class="label">STOP AUDIO</div></div>
+ </div>
+ <div class="footer">VOICE INTERFACE · PROTOTYPE 01<br>برای بهترین عملکرد، در مرورگر Chrome با اینترنت و اجازه میکروفون اجرا کنید.</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="settings" id="settings"><div class="panel">
+ <div class="smallrow"><h2>اتصال مغز هوشمند جارویس</h2><button id="closeSettings" style="margin:0">بستن</button></div>
+ <p>کلید Gemini را فقط روی دستگاه خودت وارد کن. این نسخه آزمایشی کلید را فقط تا زمان بسته‌شدن صفحه در حافظه نگه می‌دارد؛ درخواست مستقیماً از مرورگر ارسال می‌شود، پس فقط برای آزمایش شخصی است و برای انتشار عمومی امن نیست.</p>
+ <input id="apiKey" type="password" placeholder="Gemini API key" autocomplete="off">
+ <button id="saveKey">اتصال موقت</button>
+ <p>اگر هنوز کلید نداری، از Google AI Studio آن را بساز. کلید را در چت یا تصویر نفرست.</p>
+ </div></div>
+<script>
+const $=id=>document.getElementById(id);
+let apiKey="", muted=false, recognition=null, listening=false, busy=false, history=[];
+const stage=$("stage");
+function setMode(mode,text){stage.className="stage "+mode;$("status").classList.toggle("live",mode==="listen"||mode==="speak");$("statusText").textContent=text;$("readout").textContent=mode==="listen"?"AUDIO INPUT • LIVE":mode==="think"?"NEURAL PROCESSING":mode==="speak"?"VOICE OUTPUT • LIVE":"ARC CORE • 100%"}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function speak(text){if(muted)return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="fa-IR";u.rate=.94;u.pitch=1.08;let voices=speechSynthesis.getVoices();let v=voices.find(x=>/fa|persian/i.test(x.lang+" "+x.name));if(v)u.voice=v;u.onstart=()=>{setMode("speak","SPEAKING");$("caption").textContent="جارویس در حال پاسخ‌گویی است"};u.onend=()=>{setMode("idle","STANDBY");$("caption").textContent="در انتظار فرمان صوتی شما"};speechSynthesis.speak(u)}
+function initRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود. Chrome را امتحان کن.");return null}
+ const r=new SR();r.lang="fa-IR";r.continuous=false;r.interimResults=false;
+ r.onstart=()=>{listening=true;setMode("listen","LISTENING");$("caption").textContent="گوش می‌دهم... صحبت کن"};
+ r.onerror=e=>{listening=false;setMode("idle","STANDBY");toast("خطای میکروفون یا تشخیص صدا: "+e.error)};
+ r.onend=()=>{listening=false;if(!busy)setMode("idle","STANDBY")};
+ r.onresult=e=>{let q=e.results[0][0].transcript.trim();$("caption").textContent="شنیده شد: "+q;answer(q)};
+ return r
+}
+async function answer(q){
+ if(!apiKey){toast("ابتدا کلید Gemini را از تنظیمات وارد کن.");$("settings").classList.add("open");return}
+ busy=true;setMode("think","THINKING");$("caption").textContent="در حال فکر کردن...";
+ history.push({role:"user",parts:[{text:q}]});
+ try{
+  const contents=history.slice(-12);
+  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},body:JSON.stringify({system_instruction:{parts:[{text:"تو JARVIS هستی؛ دستیار صوتی فارسی، مؤدب، دقیق، آرام و هوشمند با لحن رسمی و کمی شوخ‌طبع. پاسخ‌ها را طبیعی، مختصر و مناسب گفتار بده. خودت را جارویس معرفی کن. از ادعای انجام کارهایی که واقعاً انجام نداده‌ای خودداری کن."}]},contents,generationConfig:{temperature:.7,maxOutputTokens:500}})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error?.message||"خطای API");
+  const out=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim()||"متأسفم، پاسخی دریافت نکردم.";
+  history.push({role:"model",parts:[{text:out}]});busy=false;speak(out);
+ }catch(e){busy=false;setMode("idle","STANDBY");toast("اتصال ناموفق: "+e.message);$("caption").textContent="اتصال برقرار نشد"}
+}
+$("talk").onclick=()=>{if(listening){recognition?.stop();return}if(busy){toast("جارویس هنوز در حال پاسخ‌گویی است.");return}if(!recognition)recognition=initRecognition();if(!recognition)return;try{recognition.start()}catch(e){toast("میکروفون آماده نیست؛ دوباره تلاش کن.")}};
+$("mute").onclick=()=>{muted=!muted;$("mute").style.borderColor=muted?"#ff8b8b":"#2d7792";if(muted){recognition?.stop();speechSynthesis.cancel();setMode("idle","MIC MUTED");$("caption").textContent="میکروفون قطع است"}else{setMode("idle","STANDBY");$("caption").textContent="میکروفون دوباره فعال شد"}};
+$("stop").onclick=()=>{speechSynthesis.cancel();if(listening)recognition?.stop();busy=false;setMode("idle","STANDBY");$("caption").textContent="پاسخ صوتی متوقف شد"};
+$("closeSettings").onclick=()=>$("settings").classList.remove("open");
+$("saveKey").onclick=()=>{apiKey=$("apiKey").value.trim();if(!apiKey){toast("کلید را وارد نکردی.");return}$("apiKey").value="";$("settings").classList.remove("open");toast("کلید فقط در حافظه همین صفحه نگه داشته شد.")};
+$("status").onclick=()=>$("settings").classList.add("open");$("openSettings").onclick=()=>$("settings").classList.add("open");
+speechSynthesis.getVoices();
+</script></body></html>
